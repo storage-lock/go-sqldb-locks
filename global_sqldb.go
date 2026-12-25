@@ -74,6 +74,10 @@ func GetLockFactoryBySqlDbWithStorageOptions(ctx context.Context, db *sql.DB, op
 
 // NewLockBySqlDbWithStorageOptions 从 sql.DB + 底层 Storage 选项 + 锁选项创建锁。
 func NewLockBySqlDbWithStorageOptions(ctx context.Context, db *sql.DB, lockId string, storageOptions *sqldb_storage.SqlDbStorageOptions, options *storage_lock.StorageLockOptions) (*storage_lock.StorageLock, error) {
+	// nil db 直接拒绝：exported 入口被调用方直接传 nil 时应返回错误而不是 panic
+	if db == nil {
+		return nil, fmt.Errorf("db can not nil")
+	}
 	factory, err := GetLockFactoryBySqlDbWithStorageOptions(ctx, db, storageOptions)
 	if err != nil {
 		return nil, err
